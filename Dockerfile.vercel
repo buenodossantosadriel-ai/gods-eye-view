@@ -1,0 +1,18 @@
+# Vercel runs this OCI image as a stateless, autoscaling Function.
+# Keep the same full application server and provider middleware used by Docker/Render.
+FROM node:24.22.2-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c
+
+ENV PUPPETEER_SKIP_DOWNLOAD=1
+ENV HOST=0.0.0.0
+ENV PORT=80
+# Provider Settings must never treat a Vercel proxy peer as the local operator.
+ENV GEV_KEY_SETUP_TRUSTED_PEERS=none
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+
+EXPOSE 80
+CMD ["node", "scripts/docker-start.mjs"]
