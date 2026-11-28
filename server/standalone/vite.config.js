@@ -39,6 +39,18 @@ export function standaloneConfig(
 ) {
   applyEnvFiles(() => loadEnv(mode, root, ''));
   const tools = standaloneVoiceTools();
+  // Vercel assigns a unique hostname to each deployment and exposes the
+  // production alias separately. Add only those exact hosts to the existing
+  // strict allowlist; do not enable wildcard Host headers.
+  const vercelHosts = [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]
+    .filter(Boolean)
+    .join(',');
+  const allowedHosts = resolveAllowedHosts(
+    [process.env.GEV_ALLOWED_HOSTS, vercelHosts].filter(Boolean).join(','),
+  );
   return createBrowserViteConfig({
     plugins: [
       ...localProviderPlugins({
@@ -58,7 +70,7 @@ export function standaloneConfig(
     mapillaryToken: process.env.MAPILLARY_CLIENT_TOKEN,
     host: process.env.HOST,
     port: process.env.PORT,
-    allowedHosts: resolveAllowedHosts(process.env.GEV_ALLOWED_HOSTS),
+    allowedHosts,
     command,
   });
 }
