@@ -43,6 +43,11 @@ export function standaloneConfig(
   // production alias separately. Add only those exact hosts to the existing
   // strict allowlist; do not enable wildcard Host headers.
   const vercelHosts = [
+    // Stable Vercel project aliases. VERCEL_URL covers the per-deployment
+    // hostname when the platform exposes it to the container runtime.
+    'gods-eye-view-developerx3.vercel.app',
+    'gods-eye-view-sigma-six.vercel.app',
+    'gods-eye-view-git-vercel-migration-developerx3.vercel.app',
     process.env.VERCEL_URL,
     process.env.VERCEL_PROJECT_PRODUCTION_URL,
   ]
